@@ -1,72 +1,185 @@
 # Serqo Python SDK
 
-Official Python client for the Serqo Search API. Requires Python 3.10 or later and uses only the standard library.
+Official Python client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. 
 
-## Install
+Get started with **100 free requests** on [serqo.io](https://serqo.io).
+
+[![PyPI](https://img.shields.io/pypi/v/serqo.svg)](https://pypi.org/project/serqo/)
+[![Python](https://img.shields.io/pypi/pyversions/serqo.svg)](https://pypi.org/project/serqo/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+---
+
+## Highlights
+
+- **Standard Library Only**: Zero external dependencies. Uses Python's built-in `urllib` and `json`.
+- **Clean Structured JSON**: Returns normalized titles, organic snippets, answer boxes, sitelinks, and rich SERP features without HTML parsing overhead.
+- **Drop-in SerpApi Alternative**: Sub-second latency, transparent pay-as-you-go pricing from $0.001/query, and no mandatory monthly subscriptions.
+- **AI Agent Ready**: Ultra-compact token footprints for LangChain, LlamaIndex, and CrewAI pipelines.
+- **Multi-Round Autocomplete**: Real-time search suggestions with A-Z alphabet soup and question keyword expansion.
+
+---
+
+## Installation
 
 ```sh
 pip install serqo
 ```
 
-## Quick start
+---
+
+## Quick Start
 
 ```python
 import os
 from serqo import Serqo
 
-client = Serqo(api_key=os.environ["SERQO_API_KEY"])
+# 1. Initialize client with your API key from https://serqo.io/console/keys
+client = Serqo(api_key=os.environ["SERP_API_KEY"])
+
+# 2. Run a Google web search
 response = client.search({
-    "q": "espresso machines",
+    "q": "open source ai agents",
     "engine": "google",
     "type": "web",
     "gl": "us",
     "hl": "en",
 })
 
-print(response["data"]["results"])
-print("Request ID:", response["requestId"])
+# 3. Read normalized organic results
+for item in response["data"]["results"][:5]:
+    print(f"- {item['title']}: {item['link']}")
 ```
 
-Keep the API key in a server-side environment variable. The client returns the full response envelope as dictionaries and uses only Python's standard library.
+---
 
-## Configure the client
+## Real-Time Search Suggestions & Keyword Mining
+
+Serqo provides programmatic access to Google's real-time autocomplete suggestions, including A-Z alphabet soup and question keyword discovery:
 
 ```python
+# Direct completion (instant ~200ms suggestions)
+suggest = client.autocomplete({"q": "langchain", "strategy": "normal"})
+print(suggest["data"]["suggestions"])
+
+# 26-Letter A-Z Alphabet Soup Expansion (dispatches 27 parallel sub-queries)
+alphabet = client.autocomplete({
+    "q": "nextjs",
+    "strategy": "alphabet",
+    "gl": "us",
+    "hl": "en"
+})
+print(f"Discovered {alphabet['meta']['totalKeywords']} keywords across 26 letters:")
+for item in alphabet["data"]["suggestions"][:10]:
+    print(f"- [{item['group']}] {item['keyword']}")
+```
+
+Supported expansion strategies: `normal`, `alphabet`, `questions`, `prepositions`, `intent`, `seo_matrix`, `deep`.
+
+---
+
+## Using as a Tool with LangChain & AI Agents
+
+Serqo's lightweight JSON payloads prevent LLM context-window bloating. Here is a production-ready LangChain `BaseTool` example:
+
+```python
+from typing import Type
+from pydantic import BaseModel, Field
+from langchain_core.tools import BaseTool
 from serqo import Serqo
 
-client = Serqo(
-    api_key="your-api-key",
-    base_url="https://api.serqo.io",
-    timeout=30,
+class SearchInput(BaseModel):
+    query: str = Field(description="Search terms to look up on Google")
+
+class SerqoSearchTool(BaseTool):
+    name: str = "google_search"
+    description: str = "Search Google for current news, technical documentation, or real-time facts."
+    args_schema: Type[BaseModel] = SearchInput
+    client: Serqo = None
+
+    def __init__(self, api_key: str):
+        super().__init__()
+        self.client = Serqo(api_key=api_key)
+
+    def _run(self, query: str) -> str:
+        try:
+            res = self.client.search({"q": query, "engine": "google", "type": "web"})
+            results = res.get("data", {}).get("results", [])[:3]
+            formatted = [f"[{r.get('title')}]({r.get('link')}): {r.get('snippet')}" for r in results]
+            return "\n\n".join(formatted) or "No search results found."
+        except Exception as e:
+            return f"Search error: {str(e)}"
+
+# Ready to use in any LangChain Agent or ReAct loop!
+tool = SerqoSearchTool(api_key=os.environ["SERP_API_KEY"])
+print(tool.run("what is serqo search api"))
+```
+
+---
+
+## Pagination & Advanced Parameters
+
+```python
+# First page
+page1 = client.search({"q": "best coffee", "engine": "google", "type": "web"})
+
+# Next page using nextStart token
+if page1["data"]["pagination"].get("hasNext"):
+    next_start = page1["data"]["pagination"]["nextStart"]
+    page2 = client.search({
+        "q": "best coffee",
+        "engine": "google",
+        "type": "web",
+        "start": next_start,
+    })
+```
+
+---
+
+## Idempotency & Safe Retries
+
+To retry network timeouts without double-charging your account balance, pass a unique `idempotency_key`:
+
+```python
+import uuid
+
+key = str(uuid.uuid4())
+response = client.search(
+    {"q": "financial reports", "engine": "google", "type": "news"},
+    idempotency_key=key,
 )
 ```
 
-`base_url` and `timeout` are optional. The default timeout is 60 seconds. Do not expose the API key in browser code or commit it to source control.
+Within 24 hours, sending the same `idempotency_key` returns the cached original result with zero additional charge.
 
-## Methods
+---
 
-- `search(query, idempotency_key=None)` sends `POST /v1/search`.
-- `engines()` returns the supported engines and search types.
-- `me()` returns account and API key identifiers.
-- `health()` checks the product API without sending an API key.
+## Error Handling
 
-Read results from `response["data"]["results"]`. For pagination, use `response["data"]["pagination"]["nextStart"]`. See the [API reference](https://github.com/serqo-io/serqo-python/blob/main/API.md) for search parameters, response fields, and pagination behavior.
-
-## Errors and retries
-
-API errors raise `SerqoError`. It exposes `status`, `code`, `request_id`, `retryable`, `retry_after_ms`, and `details`:
+API errors raise `SerqoError`, containing HTTP status and machine-readable error codes:
 
 ```python
-from serqo import SerqoError
+from serqo import Serqo, SerqoError
 
 try:
-    response = client.search({"q": "coffee shops", "engine": "google", "type": "maps"})
-except SerqoError as error:
-    print(error.status, error.code, error.request_id)
+    res = client.search({"q": "test", "engine": "google", "type": "web"})
+except SerqoError as err:
+    print(f"Status: {err.status}, Code: {err.code}, RequestId: {err.request_id}")
+    if err.retryable:
+        print(f"Retry allowed after {err.retry_after_ms}ms")
 ```
 
-Connection failures raise `ConnectionError`; request timeouts raise `TimeoutError`. The SDK does not retry searches automatically. When retrying an uncertain request, reuse the same `idempotency_key` with the same query within 24 hours.
+Common status codes:
+- `401 UNAUTHORIZED`: Missing or invalid API key.
+- `402 INSUFFICIENT_CREDITS`: Account balance exhausted. Top up on [serqo.io/pricing](https://serqo.io/pricing).
+- `422 INVALID_PARAM`: Missing required parameter or invalid option.
+- `429 QUOTA_EXCEEDED`: Concurrency rate limit exceeded.
 
-## Publish a release
+---
 
-Releases are published from GitHub Actions using PyPI Trusted Publishing. When creating a pending publisher, set the PyPI project name to `serqo`, owner to `serqo-io`, repository to `serqo-python`, workflow to `release.yml`, and environment to `pypi`. The project name must match `project.name` in `pyproject.toml`. Then push a tag matching the package version, such as `v0.1.0`. The workflow builds and checks both distributions before publishing them. See the [PyPI publishing guide](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
+## Documentation & Support
+
+- **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
+- **Interactive Playground**: [https://serqo.io/console/playground](https://serqo.io/console/playground)
+- **Get API Key (100 Free Credits)**: [https://serqo.io](https://serqo.io)
+- **License**: MIT

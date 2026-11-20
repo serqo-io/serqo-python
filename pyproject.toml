@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "serqo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Official Python client for the Serqo Search API"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Serqo" }]
-keywords = ["serp", "serp-api", "search-api", "google-search", "bing-search"]
+keywords = ["serp", "serp-api", "search-api", "google-search", "bing-search", "langchain", "ai-agents", "autocomplete"]
 classifiers = [
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",

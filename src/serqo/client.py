@@ -47,6 +47,13 @@ class Serqo:
             headers["Idempotency-Key"] = idempotency_key
         return self._request("POST", "/v1/search", body=query, headers=headers)
 
+    def autocomplete(self, query: dict[str, Any], *, idempotency_key: str | None = None) -> dict[str, Any]:
+        """Fetch search suggestions or run multi-round keyword expansion strategies."""
+        headers = {"x-api-key": self._api_key}
+        if idempotency_key:
+            headers["Idempotency-Key"] = idempotency_key
+        return self._request("POST", "/v1/autocomplete", body=query, headers=headers)
+
     def engines(self) -> dict[str, Any]:
         """Return the current engines and supported search types."""
         return self._request("GET", "/v1/engines")
