@@ -2,7 +2,7 @@
 
 Official Python client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. 
 
-Get started with **100 free requests** on [serqo.io](https://serqo.io).
+Get started with **500 free requests** on [serqo.io](https://serqo.io).
 
 [![PyPI](https://img.shields.io/pypi/v/serqo.svg)](https://pypi.org/project/serqo/)
 [![Python](https://img.shields.io/pypi/pyversions/serqo.svg)](https://pypi.org/project/serqo/)
@@ -181,5 +181,5 @@ Common status codes:
 
 - **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
 - **Interactive Playground**: [https://serqo.io/console/playground](https://serqo.io/console/playground)
-- **Get API Key (100 Free Credits)**: [https://serqo.io](https://serqo.io)
+- **Get API Key (500 Free Credits)**: [https://serqo.io](https://serqo.io)
 - **License**: MIT
