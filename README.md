@@ -2,7 +2,7 @@
 
 Official Python client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. 
 
-Get started with **500 free requests** on [serqo.io](https://serqo.io).
+Get started with **500 free credits** on [serqo.io](https://serqo.io).
 
 [![PyPI](https://img.shields.io/pypi/v/serqo.svg)](https://pypi.org/project/serqo/)
 [![Python](https://img.shields.io/pypi/pyversions/serqo.svg)](https://pypi.org/project/serqo/)
@@ -14,8 +14,8 @@ Get started with **500 free requests** on [serqo.io](https://serqo.io).
 
 - **Standard Library Only**: Zero external dependencies. Uses Python's built-in `urllib` and `json`.
 - **Clean Structured JSON**: Returns normalized titles, organic snippets, answer boxes, sitelinks, and rich SERP features without HTML parsing overhead.
-- **Drop-in SerpApi Alternative**: Sub-second latency, transparent pay-as-you-go pricing from $0.001/query, and no mandatory monthly subscriptions.
-- **AI Agent Ready**: Ultra-compact token footprints for LangChain, LlamaIndex, and CrewAI pipelines.
+- **Drop-in SerpApi Alternative**: Real-time search results with live latency published on [serqo.io/benchmarks](https://serqo.io/benchmarks), transparent pay-as-you-go pricing, and no mandatory monthly subscriptions.
+- **AI Agent Ready**: Structured JSON payloads for LangChain, LlamaIndex, and CrewAI pipelines.
 - **Multi-Round Autocomplete**: Real-time search suggestions with A-Z alphabet soup and question keyword expansion.
 
 ---
@@ -48,7 +48,7 @@ response = client.search({
 
 # 3. Read normalized organic results
 for item in response["data"]["results"][:5]:
-    print(f"- {item['title']}: {item['link']}")
+    print(f"- {item['title']}: {item['url']}")
 ```
 
 ---
@@ -58,7 +58,7 @@ for item in response["data"]["results"][:5]:
 Serqo provides programmatic access to Google's real-time autocomplete suggestions, including A-Z alphabet soup and question keyword discovery:
 
 ```python
-# Direct completion (instant ~200ms suggestions)
+# Direct completion suggestions (live latency: https://serqo.io/benchmarks)
 suggest = client.autocomplete({"q": "langchain", "strategy": "normal"})
 print(suggest["data"]["suggestions"])
 
@@ -105,7 +105,7 @@ class SerqoSearchTool(BaseTool):
         try:
             res = self.client.search({"q": query, "engine": "google", "type": "web"})
             results = res.get("data", {}).get("results", [])[:3]
-            formatted = [f"[{r.get('title')}]({r.get('link')}): {r.get('snippet')}" for r in results]
+            formatted = [f"[{r.get('title')}]({r.get('url')}): {r.get('snippet')}" for r in results]
             return "\n\n".join(formatted) or "No search results found."
         except Exception as e:
             return f"Search error: {str(e)}"
