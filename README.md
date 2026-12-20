@@ -2,7 +2,7 @@
 
 Official Python client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. 
 
-Get started with **500 free credits** on [serqo.io](https://serqo.io).
+New accounts get **500 one-time credits** on [serqo.io](https://serqo.io).
 
 [![PyPI](https://img.shields.io/pypi/v/serqo.svg)](https://pypi.org/project/serqo/)
 [![Python](https://img.shields.io/pypi/pyversions/serqo.svg)](https://pypi.org/project/serqo/)
@@ -14,7 +14,7 @@ Get started with **500 free credits** on [serqo.io](https://serqo.io).
 
 - **Standard Library Only**: Zero external dependencies. Uses Python's built-in `urllib` and `json`.
 - **Clean Structured JSON**: Returns normalized titles, organic snippets, answer boxes, sitelinks, and rich SERP features without HTML parsing overhead.
-- **Drop-in SerpApi Alternative**: Real-time search results with live latency published on [serqo.io/benchmarks](https://serqo.io/benchmarks), transparent pay-as-you-go pricing, and no mandatory monthly subscriptions.
+- **Drop-in SerpApi Alternative**: Real-time search results with live latency published on [serqo.io/benchmarks](https://serqo.io/benchmarks), monthly plans from $9, and one-time credit packs; see [pricing](https://serqo.io/pricing).
 - **AI Agent Ready**: Structured JSON payloads for LangChain, LlamaIndex, and CrewAI pipelines.
 - **Multi-Round Autocomplete**: Real-time search suggestions with A-Z alphabet soup and question keyword expansion.
 
@@ -35,7 +35,7 @@ import os
 from serqo import Serqo
 
 # 1. Initialize client with your API key from https://serqo.io/console/keys
-client = Serqo(api_key=os.environ["SERP_API_KEY"])
+client = Serqo(api_key=os.environ["SERQO_API_KEY"])
 
 # 2. Run a Google web search
 response = client.search({
@@ -58,11 +58,11 @@ for item in response["data"]["results"][:5]:
 Serqo provides programmatic access to Google's real-time autocomplete suggestions, including A-Z alphabet soup and question keyword discovery:
 
 ```python
-# Direct completion suggestions (live latency: https://serqo.io/benchmarks)
+# 1. Direct completion suggestions (live latency published at https://serqo.io/benchmarks)
 suggest = client.autocomplete({"q": "langchain", "strategy": "normal"})
 print(suggest["data"]["suggestions"])
 
-# 26-Letter A-Z Alphabet Soup Expansion (dispatches 27 parallel sub-queries)
+# 26-Letter A-Z Alphabet Soup Expansion
 alphabet = client.autocomplete({
     "q": "nextjs",
     "strategy": "alphabet",
@@ -74,7 +74,7 @@ for item in alphabet["data"]["suggestions"][:10]:
     print(f"- [{item['group']}] {item['keyword']}")
 ```
 
-Supported expansion strategies: `normal`, `alphabet`, `questions`, `prepositions`, `intent`, `seo_matrix`, `deep`.
+Supported expansion strategies: `normal`, `direct`, `alphabet`, `questions`, `prepositions`, `intent`, `seo_matrix`, and `deep`.
 
 ---
 
@@ -111,7 +111,7 @@ class SerqoSearchTool(BaseTool):
             return f"Search error: {str(e)}"
 
 # Ready to use in any LangChain Agent or ReAct loop!
-tool = SerqoSearchTool(api_key=os.environ["SERP_API_KEY"])
+tool = SerqoSearchTool(api_key=os.environ["SERQO_API_KEY"])
 print(tool.run("what is serqo search api"))
 ```
 
@@ -150,7 +150,7 @@ response = client.search(
 )
 ```
 
-Within 24 hours, sending the same `idempotency_key` returns the cached original result with zero additional charge.
+Within 24 hours, sending the same `idempotency_key` with identical parameters replays the original response without a second charge. Different parameters return `409 IDEMPOTENCY_KEY_REUSED`.
 
 ---
 
@@ -173,13 +173,17 @@ Common status codes:
 - `401 UNAUTHORIZED`: Missing or invalid API key.
 - `402 INSUFFICIENT_CREDITS`: Account balance exhausted. Top up on [serqo.io/pricing](https://serqo.io/pricing).
 - `422 INVALID_PARAM`: Missing required parameter or invalid option.
-- `429 QUOTA_EXCEEDED`: Concurrency rate limit exceeded.
+- `429 QUOTA_EXCEEDED`: Request rate limit exceeded. Wait at least `err.retry_after_ms` before retrying.
+- Only `desktop` is supported for `device`, and only `web`, `images`, `videos`, and `news` search types are currently available. See [API.md](API.md) for `fields`, `mode`, `location`, `uule`, `cursor`, caching, and billing rules.
 
 ---
 
 ## Documentation & Support
 
 - **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
+- **API Reference**: [API.md](API.md)
 - **Interactive Playground**: [https://serqo.io/console/playground](https://serqo.io/console/playground)
-- **Get API Key (500 Free Credits)**: [https://serqo.io](https://serqo.io)
+- **Pricing**: [https://serqo.io/pricing](https://serqo.io/pricing)
+- **Live API Benchmarks**: [https://serqo.io/benchmarks](https://serqo.io/benchmarks)
+- **Get API Key (500 one-time credits)**: [https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys](https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys)
 - **License**: MIT

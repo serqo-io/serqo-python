@@ -3,4 +3,4 @@
 from .client import Serqo, SerqoError
 
 __all__ = ["Serqo", "SerqoError"]
-__version__ = "0.1.1"
+__version__ = "0.1.3"
