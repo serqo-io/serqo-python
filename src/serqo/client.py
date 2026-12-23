@@ -64,8 +64,9 @@ class Serqo:
         The payload includes the account and key identifiers, the current plan,
         credit balances (available, reserved, subscription, purchased, bonus)
         and API limits. The request is free and does not consume credits. Credit
-        usage headers on search responses are sent by the API but are not
-        exposed by this method; read them from the raw HTTP response if needed.
+        usage headers are not exposed by this client (it returns parsed JSON
+        only); to read X-Credits-* headers, call the API directly with a raw HTTP
+        client.
         """
         return self._request("GET", "/v1/me")
 
