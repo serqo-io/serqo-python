@@ -59,7 +59,14 @@ class Serqo:
         return self._request("GET", "/v1/engines")
 
     def me(self) -> dict[str, Any]:
-        """Return account and API key identifiers associated with this key."""
+        """Return the account snapshot for this key from ``GET /v1/me``.
+
+        The payload includes the account and key identifiers, the current plan,
+        credit balances (available, reserved, subscription, purchased, bonus)
+        and API limits. The request is free and does not consume credits. Credit
+        usage headers on search responses are sent by the API but are not
+        exposed by this method; read them from the raw HTTP response if needed.
+        """
         return self._request("GET", "/v1/me")
 
     def health(self) -> dict[str, Any]:
