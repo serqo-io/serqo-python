@@ -20,12 +20,16 @@ AUTOLINK_RE = re.compile(r"<(https://serqo\.io[^>\s]*)>")
 
 
 def rewrite_url(raw: str, source: str, medium: str, campaign: str) -> str:
-    """Replace UTM source/medium/campaign on one serqo.io URL while preserving path, other params and hash."""
+    """Replace UTM source/medium/campaign on one serqo.io URL while preserving path, other params and hash.
+
+    README-position utm_content/utm_term are dropped so package attribution is not mixed with
+    README label positions.
+    """
     parts = urlsplit(raw)
     if parts.scheme != "https" or parts.netloc != "serqo.io":
         return raw
     params = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
-              if key not in ("utm_source", "utm_medium", "utm_campaign")]
+              if key not in ("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term")]
     params.extend([("utm_source", source), ("utm_medium", medium), ("utm_campaign", campaign)])
     return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(params), parts.fragment))
 
@@ -54,11 +58,12 @@ def main() -> int:
         return 1
     source, medium, campaign = sys.argv[1:4]
     path = sys.argv[4] if len(sys.argv) > 4 else "README.md"
-    with open(path, encoding="utf-8") as handle:
+    # newline="" preserves CRLF line endings exactly when rewriting markdown files.
+    with open(path, encoding="utf-8", newline="") as handle:
         original = handle.read()
     updated = rewrite_markdown(original, source, medium, campaign)
     if updated != original:
-        with open(path, "w", encoding="utf-8") as handle:
+        with open(path, "w", encoding="utf-8", newline="") as handle:
             handle.write(updated)
     return 0
 
