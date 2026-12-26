@@ -1,8 +1,8 @@
 # Serqo Python SDK
 
-Official Python client for the [Serqo Search API](https://serqo.io). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. 
+Official Python client for the [Serqo Search API](https://serqo.io?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_intro). Retrieve clean, structured Google & Bing SERP results in JSON with zero proxy setup. 
 
-New accounts get **500 one-time credits** on [serqo.io](https://serqo.io).
+New accounts get **500 one-time credits** on [serqo.io](https://serqo.io?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_signup).
 
 [![PyPI](https://img.shields.io/pypi/v/serqo.svg)](https://pypi.org/project/serqo/)
 [![Python](https://img.shields.io/pypi/pyversions/serqo.svg)](https://pypi.org/project/serqo/)
@@ -14,7 +14,7 @@ New accounts get **500 one-time credits** on [serqo.io](https://serqo.io).
 
 - **Standard Library Only**: Zero external dependencies. Uses Python's built-in `urllib` and `json`.
 - **Clean Structured JSON**: Returns normalized titles, organic snippets, answer boxes, sitelinks, and rich SERP features without HTML parsing overhead.
-- **Drop-in SerpApi Alternative**: Real-time search results with live latency published on [serqo.io/benchmarks](https://serqo.io/benchmarks), monthly plans from $9, and one-time credit packs; see [pricing](https://serqo.io/pricing).
+- **Drop-in SerpApi Alternative**: Real-time search results with live latency published on [serqo.io/benchmarks](https://serqo.io/benchmarks?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_benchmarks), monthly plans from $9, and one-time credit packs; see [pricing](https://serqo.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_pricing).
 - **AI Agent Ready**: Structured JSON payloads for LangChain, LlamaIndex, and CrewAI pipelines.
 - **Multi-Round Autocomplete**: Real-time search suggestions with A-Z alphabet soup and question keyword expansion.
 
@@ -171,7 +171,7 @@ except SerqoError as err:
 
 Common status codes:
 - `401 UNAUTHORIZED`: Missing or invalid API key.
-- `402 INSUFFICIENT_CREDITS`: Account balance exhausted. Top up on [serqo.io/pricing](https://serqo.io/pricing).
+- `402 INSUFFICIENT_CREDITS`: Account balance exhausted. Top up on [serqo.io/pricing](https://serqo.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_pricing).
 - `422 INVALID_PARAM`: Missing required parameter or invalid option.
 - `429 QUOTA_EXCEEDED`: Request rate limit exceeded. Wait at least `err.retry_after_ms` before retrying.
 - Only `desktop` is supported for `device`, and only `web`, `images`, `videos`, and `news` search types are currently available. See [API.md](API.md) for `fields`, `mode`, `location`, `uule`, `cursor`, caching, and billing rules.
@@ -180,10 +180,10 @@ Common status codes:
 
 ## Documentation & Support
 
-- **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs)
+- **Web Documentation**: [https://serqo.io/docs](https://serqo.io/docs?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_docs)
 - **API Reference**: [API.md](API.md)
-- **Interactive Playground**: [https://serqo.io/console/playground](https://serqo.io/console/playground)
-- **Pricing**: [https://serqo.io/pricing](https://serqo.io/pricing)
-- **Live API Benchmarks**: [https://serqo.io/benchmarks](https://serqo.io/benchmarks)
-- **Get API Key (500 one-time credits)**: [https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys](https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys)
+- **Interactive Playground**: [https://serqo.io/console/playground](https://serqo.io/console/playground?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_playground)
+- **Pricing**: [https://serqo.io/pricing](https://serqo.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_pricing)
+- **Live API Benchmarks**: [https://serqo.io/benchmarks](https://serqo.io/benchmarks?utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_benchmarks)
+- **Get API Key (500 one-time credits)**: [https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys](https://serqo.io/signin?mode=signup&next=%2Fconsole%2Fkeys&utm_source=github&utm_medium=readme&utm_campaign=sdk-python&utm_content=readme_signup)
 - **License**: MIT

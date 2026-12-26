@@ -16,6 +16,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      # PyPI renders README.md as the project description, so rewrite serqo.io links from the
+      # GitHub source attribution to PyPI attribution in this throwaway checkout before building.
+      - name: Use PyPI attribution in the packaged README
+        run: python3 scripts/rewrite_readme_utm.py pypi package sdk-python
       - name: Build distributions
         run: |
           python -m pip install --upgrade build twine
